@@ -429,9 +429,31 @@ export const VaultPanel: React.FC = () => {
     <section aria-label="Evidence vault" className="space-y-4 text-text-primary">
       {packets.isLoading && <p className="text-sm text-text-secondary">Loading sealed packets…</p>}
       {!packets.isLoading && rows.length === 0 && (
-        <p className="text-sm text-text-secondary">
-          No sealed packets yet. Schedule a queued job, start capture, and seal it with consent.
-        </p>
+        <div className="flex items-center gap-4 rounded-lg border border-dashed border-[hsl(var(--border))] p-4">
+          <svg
+            viewBox="0 0 96 64"
+            className="h-16 w-24 shrink-0 text-text-tertiary"
+            role="img"
+            aria-label="Line illustration of a sealed evidence packet beside its ledger entries"
+          >
+            {/* packet body */}
+            <rect x="14" y="8" width="40" height="48" fill="none" stroke="currentColor" strokeWidth="2" />
+            {/* flap */}
+            <path d="M14 8 L34 27 L54 8" fill="none" stroke="currentColor" strokeWidth="2" />
+            {/* wax seal */}
+            <circle cx="34" cy="32" r="7" fill="none" stroke="currentColor" strokeWidth="2" />
+            <circle cx="34" cy="32" r="3" fill="none" stroke="currentColor" strokeWidth="1.5" />
+            {/* ledger entries */}
+            <line x1="64" y1="18" x2="88" y2="18" stroke="currentColor" strokeWidth="2" />
+            <line x1="64" y1="28" x2="88" y2="28" stroke="currentColor" strokeWidth="2" />
+            <line x1="64" y1="38" x2="80" y2="38" stroke="currentColor" strokeWidth="2" />
+            {/* chain link to packet head */}
+            <path d="M54 46 H64" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="3 3" />
+          </svg>
+          <p className="text-sm text-text-secondary">
+            No sealed packets yet. Schedule a queued job, start capture, and seal it with consent.
+          </p>
+        </div>
       )}
 
       <div className="grid gap-4 md:grid-cols-2">
