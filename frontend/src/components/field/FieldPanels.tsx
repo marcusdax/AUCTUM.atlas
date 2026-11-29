@@ -244,11 +244,12 @@ export const OperatorOnboardingPanel: React.FC<{
               </button>
             )}
             <a
-              href="/downloads/fieldwright-debug.apk"
-              download="fieldwright-debug.apk"
+              href="https://github.com/marcusdax/fieldwright"
+              target="_blank"
+              rel="noreferrer"
               className="inline-flex items-center gap-1 underline text-text-secondary hover:text-text-primary"
             >
-              <Smartphone size={12} aria-hidden="true" /> Get Fieldwright .apk
+              <Smartphone size={12} aria-hidden="true" /> Get the Fieldwright app (Android source)
             </a>
           </div>
         </div>
@@ -703,12 +704,13 @@ export const BriefPanel: React.FC = () => (
       </ul>
       <div className="pt-2">
         <a
-          href="/downloads/fieldwright-debug.apk"
-          download="fieldwright-debug.apk"
+          href="https://github.com/marcusdax/fieldwright"
+          target="_blank"
+          rel="noreferrer"
           className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]"
         >
           <Download size={15} aria-hidden="true" />
-          Download Android Field App (.apk)
+          Get the Fieldwright app (Android source)
         </a>
       </div>
     </div>
