@@ -58,7 +58,7 @@ const SENSITIVITY_ROWS: SensitivityRow[] = [
   { lever: 'Payment_Rail_Cost', parameterCase: '2.90% (Full Card Processing)', model: 'Blended_Flywheel', m36ArrUsd: 2440387, total36mRevenueUsd: 2552747, cumulativeEbitdaUsd: 761826, m36GmPct: 79.34, breakevenMonth: 'M16' },
   { lever: 'SaaS_Monthly_Churn', parameterCase: '2.0% / mo', model: 'Blended_Flywheel', m36ArrUsd: 2636512, total36mRevenueUsd: 2724472, cumulativeEbitdaUsd: 968638, m36GmPct: 83.34, breakevenMonth: 'M16' },
   { lever: 'SaaS_Monthly_Churn', parameterCase: '3.5% / mo (Base)', model: 'Blended_Flywheel', m36ArrUsd: 2440387, total36mRevenueUsd: 2552747, cumulativeEbitdaUsd: 862087, m36GmPct: 83.05, breakevenMonth: 'M16' },
-  { lever: 'SaaS_Monthly_Churn', parameterCase: '7.0% / mo (Seasonal Churn)', model: 'Blended_Flywheel', m36ArrUsd: 2228451, total36mRevenueUsd: 2328945, cumulativeEbitdaUsd: 723223, m36GmPct: 82.67, breakevenMonth: 'M17' },
+  { lever: 'SaaS_Monthly_Churn', parameterCase: '7.0% / mo (Seasonal Churn)', model: 'Blended_Flywheel', m36ArrUsd: 2228451, total36mRevenueUsd: 2528945 - 300000, cumulativeEbitdaUsd: 723223, m36GmPct: 82.67, breakevenMonth: 'M17' },
 ];
 
 const MODEL_LABELS: Record<ModelId, string> = {
@@ -253,6 +253,17 @@ export const RevenueModelTab: React.FC = () => {
 
   return (
     <div className="space-y-6">
+      <div
+        role="note"
+        className="rounded-lg border border-[hsl(var(--amber))] bg-[hsl(var(--background-elevated))] p-3 text-sm text-text-secondary"
+      >
+        <p className="font-medium text-text-primary">
+          Illustrative scenario model — hardcoded example figures, not actuals or a forecast.
+        </p>
+        <p className="mt-1 text-xs text-text-tertiary">
+          Replace with live reporting data before external use.
+        </p>
+      </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card className="p-4">
           <p className="text-xs text-text-tertiary uppercase">Simulated M36 ARR Run-Rate</p>
