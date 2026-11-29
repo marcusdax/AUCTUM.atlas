@@ -337,15 +337,16 @@ const SystemIntelligencePage: React.FC = () => {
             </Link>
 
             <a
-              href="/downloads/fieldwright-debug.apk"
-              download="fieldwright-debug.apk"
+              href="https://github.com/marcusdax/fieldwright"
+              target="_blank"
+              rel="noreferrer"
               className="flex items-center justify-between rounded-lg border border-border bg-[hsl(var(--background-elevated))] p-3 hover:bg-[hsl(var(--background-accent))]"
             >
               <div className="flex items-center gap-3">
                 <Smartphone size={18} className="text-amber" />
                 <div>
-                  <p className="font-medium text-text-primary">FieldWright Android Companion APK</p>
-                  <p className="text-xs text-text-tertiary">Direct offline camera, GPS &amp; inspection capture installer</p>
+                  <p className="font-medium text-text-primary">Get the Fieldwright app (Android source)</p>
+                  <p className="text-xs text-text-tertiary">Offline camera, GPS &amp; inspection capture — source on GitHub</p>
                 </div>
               </div>
               <Download size={16} className="text-text-primary" />
