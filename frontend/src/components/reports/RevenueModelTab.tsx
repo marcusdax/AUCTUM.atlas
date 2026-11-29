@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import Card, { Badge } from '../ui/Card';
+import Card, { Badge, focusRing } from '../ui/Card';
 import Button from '../ui/Button';
 import { Download, RotateCcw, Sliders } from 'lucide-react';
 
@@ -251,6 +251,12 @@ export const RevenueModelTab: React.FC = () => {
     .join(' ');
   const zeroY = toY(0);
 
+  // Operating breakeven month as a number, when the sim breaks even inside the 36-month window
+  const breakevenM = (() => {
+    const match = /^M(\d+)$/.exec(sim.breakevenMonth);
+    return match ? Number(match[1]) : null;
+  })();
+
   return (
     <div className="space-y-6">
       <div
@@ -267,14 +273,14 @@ export const RevenueModelTab: React.FC = () => {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card className="p-4">
           <p className="text-xs text-text-tertiary uppercase">Simulated M36 ARR Run-Rate</p>
-          <p className="mt-1 text-2xl font-bold text-text-primary">{fmtUsd(sim.m36Arr)}</p>
+          <p className="mt-1 text-2xl font-bold tabular-nums text-text-primary">{fmtUsd(sim.m36Arr)}</p>
           <p className="text-xs text-text-secondary">
             {fmtUsd(sim.totalRevenue)} 36M cumulative revenue
           </p>
         </Card>
         <Card className="p-4">
           <p className="text-xs text-text-tertiary uppercase">Simulated 36M EBITDA</p>
-          <p className={`mt-1 text-2xl font-bold ${sim.totalEbitda >= 0 ? 'text-emerald' : 'text-red'}`}>
+          <p className={`mt-1 text-2xl font-bold tabular-nums ${sim.totalEbitda >= 0 ? 'text-emerald' : 'text-red'}`}>
             {sim.totalEbitda >= 0 ? `+${fmtUsd(sim.totalEbitda)}` : fmtUsd(sim.totalEbitda)}
           </p>
           <p className="text-xs text-text-secondary">
@@ -283,12 +289,12 @@ export const RevenueModelTab: React.FC = () => {
         </Card>
         <Card className="p-4">
           <p className="text-xs text-text-tertiary uppercase">Operating Breakeven</p>
-          <p className="mt-1 text-2xl font-bold text-text-primary">{sim.breakevenMonth}</p>
+          <p className="mt-1 text-2xl font-bold tabular-nums text-text-primary">{sim.breakevenMonth}</p>
           <p className="text-xs text-text-secondary">Base Flywheel breakeven M16 · Surge M12</p>
         </Card>
         <Card className="p-4">
           <p className="text-xs text-text-tertiary uppercase">Canonical EDA Audit</p>
-          <p className="mt-1 text-2xl font-bold text-text-primary">432 / 60</p>
+          <p className="mt-1 text-2xl font-bold tabular-nums text-text-primary">432 / 60</p>
           <p className="text-xs text-text-secondary">Verified monthly P&amp;L &amp; sensitivity rows</p>
         </Card>
       </div>
@@ -301,73 +307,78 @@ export const RevenueModelTab: React.FC = () => {
         <div className="space-y-5">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
             <div>
-              <label className="block text-xs font-medium text-text-secondary mb-1">
-                DePIN Reuse: {parcelReuse.toFixed(1)}x / yr
+              <label htmlFor="sim-parcel-reuse" className="block text-xs font-medium text-text-secondary mb-1">
+                DePIN Reuse: <span className="tabular-nums">{parcelReuse.toFixed(1)}x</span> / yr
               </label>
               <input
+                id="sim-parcel-reuse"
                 type="range"
                 min="1.5"
                 max="10.0"
                 step="0.5"
                 value={parcelReuse}
                 onChange={(e) => setParcelReuse(Number(e.target.value))}
-                className="w-full accent-primary"
+                className={`w-full accent-primary rounded-sm ${focusRing}`}
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-text-secondary mb-1">
-                Buyer Escrow Fee: {feeBps} bps
+              <label htmlFor="sim-fee-bps" className="block text-xs font-medium text-text-secondary mb-1">
+                Buyer Escrow Fee: <span className="tabular-nums">{feeBps}</span> bps
               </label>
               <input
+                id="sim-fee-bps"
                 type="range"
                 min="300"
                 max="1500"
                 step="50"
                 value={feeBps}
                 onChange={(e) => setFeeBps(Number(e.target.value))}
-                className="w-full accent-primary"
+                className={`w-full accent-primary rounded-sm ${focusRing}`}
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-text-secondary mb-1">
-                Storm Surge Mult: {surgeMult.toFixed(2)}x
+              <label htmlFor="sim-surge-mult" className="block text-xs font-medium text-text-secondary mb-1">
+                Storm Surge Mult: <span className="tabular-nums">{surgeMult.toFixed(2)}x</span>
               </label>
               <input
+                id="sim-surge-mult"
                 type="range"
                 min="1.0"
                 max="2.5"
                 step="0.05"
                 value={surgeMult}
                 onChange={(e) => setSurgeMult(Number(e.target.value))}
-                className="w-full accent-primary"
+                className={`w-full accent-primary rounded-sm ${focusRing}`}
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-text-secondary mb-1">
-                Payment Rail COGS: {railPct.toFixed(1)}%
+              <label htmlFor="sim-rail-pct" className="block text-xs font-medium text-text-secondary mb-1">
+                Payment Rail COGS: <span className="tabular-nums">{railPct.toFixed(1)}%</span>
               </label>
               <input
+                id="sim-rail-pct"
                 type="range"
                 min="0.8"
                 max="2.9"
                 step="0.1"
                 value={railPct}
                 onChange={(e) => setRailPct(Number(e.target.value))}
-                className="w-full accent-primary"
+                className={`w-full accent-primary rounded-sm ${focusRing}`}
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-text-secondary mb-1">
-                SaaS Seat Ramp: {saasScalePct}%
+              <label htmlFor="sim-saas-scale" className="block text-xs font-medium text-text-secondary mb-1">
+                SaaS Seat Ramp: <span className="tabular-nums">{saasScalePct}%</span>
               </label>
               <input
+                id="sim-saas-scale"
                 type="range"
                 min="50"
                 max="200"
                 step="10"
                 value={saasScalePct}
                 onChange={(e) => setSaasScalePct(Number(e.target.value))}
-                className="w-full accent-primary"
+                className={`w-full accent-primary rounded-sm ${focusRing}`}
               />
             </div>
           </div>
@@ -375,13 +386,44 @@ export const RevenueModelTab: React.FC = () => {
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-text-secondary">
             <div className="flex flex-wrap items-center gap-4">
               <span className="inline-flex items-center gap-1.5">
-                <Sliders size={13} />
-                <strong>Legend:</strong> Solid line = Annualized ARR Run-Rate (USD)
+                <Sliders size={13} aria-hidden="true" />
+                <strong>Legend:</strong>
               </span>
               <span className="inline-flex items-center gap-1.5">
-                Dashed line = Cumulative EBITDA (USD)
+                <svg width="22" height="6" viewBox="0 0 22 6" aria-hidden="true" className="shrink-0">
+                  <line x1="0" y1="3" x2="22" y2="3" stroke="#1d4ed8" strokeWidth="2.5" />
+                </svg>
+                Annualized ARR Run-Rate (USD)
               </span>
-              <span className="inline-flex items-center gap-1.5">Dotted line = $0 baseline</span>
+              <span className="inline-flex items-center gap-1.5">
+                <svg width="22" height="6" viewBox="0 0 22 6" aria-hidden="true" className="shrink-0">
+                  <line
+                    x1="0"
+                    y1="3"
+                    x2="22"
+                    y2="3"
+                    stroke={sim.totalEbitda >= 0 ? '#059669' : '#dc2626'}
+                    strokeWidth="2.2"
+                    strokeDasharray="6 4"
+                  />
+                </svg>
+                Cumulative EBITDA (USD) — {sim.totalEbitda >= 0 ? 'currently positive' : 'currently negative'}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <svg width="22" height="6" viewBox="0 0 22 6" aria-hidden="true" className="shrink-0">
+                  <line
+                    x1="0"
+                    y1="3"
+                    x2="22"
+                    y2="3"
+                    stroke="currentColor"
+                    strokeOpacity="0.45"
+                    strokeWidth="1.5"
+                    strokeDasharray="3 3"
+                  />
+                </svg>
+                $0 baseline
+              </span>
             </div>
             <Button variant="ghost" size="sm" leftIcon={<RotateCcw size={13} />} onClick={resetSimulator}>
               Reset Base Defaults
@@ -391,10 +433,37 @@ export const RevenueModelTab: React.FC = () => {
           <div className="overflow-x-auto rounded-lg border border-border bg-[hsl(var(--background-elevated))] p-3">
             <svg
               viewBox={`0 0 ${chartW} ${chartH}`}
-              className="w-full max-w-4xl mx-auto h-52"
+              className="w-full max-w-4xl mx-auto h-auto"
               role="img"
-              aria-label={`Simulated 36-month trajectory reaching ${fmtUsd(sim.m36Arr)} ARR and ${fmtUsd(sim.totalEbitda)} cumulative EBITDA`}
+              aria-labelledby="sim-chart-title sim-chart-desc"
             >
+              <title id="sim-chart-title">
+                Simulated 36-month ARR run-rate and cumulative EBITDA trajectory
+              </title>
+              <desc id="sim-chart-desc">
+                {`Line chart over simulation months M1–M36, values in USD. Annualized ARR run-rate (solid line) reaches ${fmtUsd(sim.m36Arr)} at M36. Cumulative EBITDA (dashed line) bottoms at ${fmtUsd(sim.peakCashDraw)} and ends at ${fmtUsd(sim.totalEbitda)}, with operating breakeven at ${sim.breakevenMonth}. A full data table follows the chart.`}
+              </desc>
+
+              {/* Faint mid-scale gridline for readability (labels stay at max / $0 / min) */}
+              <line
+                x1={padL}
+                y1={toY((yMax + yMin) / 2)}
+                x2={chartW - padR}
+                y2={toY((yMax + yMin) / 2)}
+                stroke="currentColor"
+                strokeOpacity="0.12"
+              />
+              <text
+                x={padL - 8}
+                y={toY((yMax + yMin) / 2) + 4}
+                textAnchor="end"
+                fontSize="10"
+                fill="currentColor"
+                opacity="0.7"
+              >
+                {fmtUsd((yMax + yMin) / 2)}
+              </text>
+
               {/* Zero horizontal baseline */}
               <line
                 x1={padL}
@@ -417,6 +486,22 @@ export const RevenueModelTab: React.FC = () => {
                 </text>
               )}
 
+              {/* Y-axis unit */}
+              <text x={padL} y={padT - 6} fontSize="9" fill="currentColor" opacity="0.6" letterSpacing="1">
+                USD
+              </text>
+              <text
+                x={chartW - padR}
+                y={padT - 6}
+                textAnchor="end"
+                fontSize="9"
+                fill="currentColor"
+                opacity="0.6"
+                letterSpacing="1"
+              >
+                MONTH
+              </text>
+
               {/* X-axis month markers (M1, M12, M24, M36) */}
               {[1, 12, 24, 36].map((m) => (
                 <text
@@ -432,6 +517,31 @@ export const RevenueModelTab: React.FC = () => {
                 </text>
               ))}
 
+              {/* Operating breakeven marker (only when the sim breaks even within M1–M36) */}
+              {breakevenM !== null && (
+                <g>
+                  <line
+                    x1={toX(breakevenM)}
+                    y1={padT}
+                    x2={toX(breakevenM)}
+                    y2={chartH - padB}
+                    stroke="currentColor"
+                    strokeOpacity="0.3"
+                    strokeDasharray="2 3"
+                  />
+                  <text
+                    x={toX(breakevenM)}
+                    y={padT + 10}
+                    textAnchor={breakevenM > 28 ? 'end' : breakevenM < 4 ? 'start' : 'middle'}
+                    fontSize="9"
+                    fill="currentColor"
+                    opacity="0.75"
+                  >
+                    BREAKEVEN M{breakevenM}
+                  </text>
+                </g>
+              )}
+
               {/* ARR curve (solid primary) */}
               <path d={arrPath} fill="none" stroke="#1d4ed8" strokeWidth="2.5" />
               {/* Cumulative EBITDA curve (dashed emerald/red) */}
@@ -444,6 +554,41 @@ export const RevenueModelTab: React.FC = () => {
               />
             </svg>
           </div>
+
+          {/* Text/table equivalent of the chart (same simulated series) */}
+          <details className="rounded-lg border border-border bg-[hsl(var(--background-elevated))] p-3">
+            <summary className={`cursor-pointer rounded-sm text-xs font-medium text-text-primary ${focusRing}`}>
+              Chart data as a table — simulated month-by-month series (36 rows, USD)
+            </summary>
+            <div className="mt-3 max-h-80 overflow-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="border-b border-border uppercase text-text-tertiary">
+                  <tr>
+                    <th scope="col" className="py-1.5 pr-4">Month</th>
+                    <th scope="col" className="py-1.5 pr-4 text-right">ARR Run-Rate</th>
+                    <th scope="col" className="py-1.5 pr-4 text-right">Monthly EBITDA</th>
+                    <th scope="col" className="py-1.5 text-right">Cumulative EBITDA</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {sim.points.map((p) => (
+                    <tr key={p.month}>
+                      <td className="py-1.5 pr-4 font-mono tabular-nums">M{p.month}</td>
+                      <td className="py-1.5 pr-4 text-right font-mono tabular-nums">
+                        {fmtUsd(p.monthlyRevenue * 12)}
+                      </td>
+                      <td className="py-1.5 pr-4 text-right font-mono tabular-nums">
+                        {p.monthlyEbitda >= 0 ? `+${fmtUsd(p.monthlyEbitda)}` : fmtUsd(p.monthlyEbitda)}
+                      </td>
+                      <td className="py-1.5 text-right font-mono tabular-nums">
+                        {p.cumulativeEbitda >= 0 ? `+${fmtUsd(p.cumulativeEbitda)}` : fmtUsd(p.cumulativeEbitda)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
         </div>
       </Card>
 
@@ -452,13 +597,14 @@ export const RevenueModelTab: React.FC = () => {
         subtitle="Comparing Conservative, Base, and Storm-Surge P&L trajectories"
       >
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter scenarios">
             {(['Base', 'Conservative', 'Storm_Surge', 'ALL'] as const).map((s) => (
               <button
                 key={s}
                 type="button"
+                aria-pressed={selectedScenario === s}
                 onClick={() => setSelectedScenario(s)}
-                className={`rounded-md px-2.5 py-1 text-xs font-medium border ${
+                className={`rounded-md px-2.5 py-1 text-xs font-medium border ${focusRing} ${
                   selectedScenario === s
                     ? 'bg-accent text-white border-accent'
                     : 'bg-[hsl(var(--background-elevated))] text-text-secondary border-border hover:text-text-primary'
@@ -526,7 +672,7 @@ export const RevenueModelTab: React.FC = () => {
       </Card>
 
       <Card title="One-At-a-Time Sensitivity Analysis (Base Blended Flywheel Baseline: +$862,087 EBITDA / M16)">
-        <div className="mb-4 flex flex-wrap items-center gap-1.5">
+        <div className="mb-4 flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter sensitivity levers">
           {[
             'ALL',
             'DePIN_Annual_Query_Reuse',
@@ -538,8 +684,9 @@ export const RevenueModelTab: React.FC = () => {
             <button
               key={lever}
               type="button"
+              aria-pressed={selectedLever === lever}
               onClick={() => setSelectedLever(lever)}
-              className={`rounded-md px-2 py-1 text-xs border ${
+              className={`rounded-md px-2 py-1 text-xs border ${focusRing} ${
                 selectedLever === lever
                   ? 'bg-accent text-white border-accent'
                   : 'bg-[hsl(var(--background-elevated))] text-text-secondary border-border hover:text-text-primary'
