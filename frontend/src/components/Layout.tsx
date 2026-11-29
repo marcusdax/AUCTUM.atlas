@@ -102,7 +102,8 @@ const Sidebar: React.FC<{
     section?: string;
   }> = [
     // Operations & Spatial Intelligence
-    { name: 'Command & Storm Map', icon: <Radio size={18} />, path: '/storm-tracking', adminOnly: false, section: 'Operations' },
+    { name: 'Command & Storm Map', icon: <Radio size={18} />, path: '/command', adminOnly: false, section: 'Operations' },
+    { name: 'Intelligence', icon: <Brain size={18} />, path: '/intelligence', adminOnly: false, section: 'Operations' },
     { name: 'Field Hub', icon: <Map size={18} />, path: '/field', adminOnly: false, section: 'Operations' },
     { name: 'Spaces & Feed', icon: <Satellite size={18} />, path: '/spaces', adminOnly: false, section: 'Operations' },
     { name: 'Leads', icon: <Users size={18} />, path: '/leads', adminOnly: false, section: 'Operations' },
@@ -342,7 +343,7 @@ const Header: React.FC<{
 
         <button
           type="button"
-          onClick={() => navigate('/storm-tracking')}
+          onClick={() => navigate('/command')}
           className="relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-sm text-text-secondary transition-colors hover:bg-[hsl(var(--background-accent))] hover:text-text-primary md:min-h-[40px] md:min-w-[40px]"
           aria-label={
             activeStormCount > 0
@@ -429,11 +430,12 @@ const Layout: React.FC = () => {
             </div>
             <div className="flex items-center gap-4">
               <a
-                href="/downloads/fieldwright-debug.apk"
-                download="fieldwright-debug.apk"
+                href="https://github.com/marcusdax/fieldwright"
+                target="_blank"
+                rel="noreferrer"
                 className="font-mono text-[0.5625rem] uppercase tracking-[0.16em] text-text-secondary underline hover:text-text-primary"
               >
-                Download Field App (.apk)
+                Get the Fieldwright app (Android source)
               </a>
               <Link
                 to="/portal"
