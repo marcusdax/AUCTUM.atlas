@@ -230,12 +230,13 @@ export default function Portal() {
                 Operator Sign Up
               </Link>
               <a
-                href="/downloads/fieldwright-debug.apk"
-                download="fieldwright-debug.apk"
+                href="https://github.com/marcusdax/fieldwright"
+                target="_blank"
+                rel="noreferrer"
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-sm border border-[hsl(var(--border-hover))] px-4 py-2.5 text-sm font-medium text-[hsl(var(--text-primary))] transition-colors hover:bg-[hsl(var(--background-accent))]"
               >
                 <Download size={15} aria-hidden="true" />
-                Download Field App (.apk)
+                Get the Fieldwright app (Android source)
               </a>
             </div>
           </article>
@@ -327,7 +328,7 @@ export default function Portal() {
             )}
           </div>
           <div className="flex flex-wrap gap-4 font-mono">
-            <a href="/downloads/fieldwright-debug.apk" download="fieldwright-debug.apk" className="underline">Download APK</a>
+            <a href="https://github.com/marcusdax/fieldwright" target="_blank" rel="noreferrer" className="underline">Get the Fieldwright app (Android source)</a>
             <Link to="/login" className="underline">Sign in page</Link>
             <Link to="/register" className="underline">Create account</Link>
             <a href="/api/v1/health" target="_blank" rel="noreferrer" className="underline">API health JSON</a>
