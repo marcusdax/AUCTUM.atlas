@@ -140,8 +140,8 @@ function App() {
           <Route path="intelligence" element={<IntelligencePage />} />
           <Route path="intelligence/system" element={<SystemIntelligencePage />} />
 
-          {/* Storm Tracking (preserved from Atlas Helios) */}
-          <Route path="storm-tracking" element={<StormTrackingPage />} />
+          {/* Storm Tracking (legacy alias — redirect to Command Center) */}
+          <Route path="storm-tracking" element={<Navigate to="/command" replace />} />
 
           {/* Documents */}
           <Route path="documents" element={<DocumentsPage />} />
