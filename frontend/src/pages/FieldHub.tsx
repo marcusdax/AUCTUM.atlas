@@ -265,12 +265,13 @@ export default function FieldHub() {
               Atlas Intel
             </Link>
             <a
-              href="/downloads/fieldwright-debug.apk"
-              download="fieldwright-debug.apk"
+              href="https://github.com/marcusdax/fieldwright"
+              target="_blank"
+              rel="noreferrer"
               className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] font-medium hover:opacity-90"
             >
               <Download size={14} aria-hidden="true" />
-              Android App (.apk)
+              Get the Fieldwright app (Android source)
             </a>
             <Link to="/portal" className="underline text-text-secondary hover:text-text-primary px-1">
               Partner Portal
