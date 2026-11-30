@@ -7,6 +7,8 @@
  *   GET /google-maps/place-details?place_id=...&sessiontoken=...
  *   GET /google-maps/geocode?address=...
  *   GET /google-maps/streetview?location=lat,lng | address=...&size=WxH
+ *   GET /google-maps/tiles/session?mapType=roadmap|satellite
+ *   GET /google-maps/tiles/:z/:x/:y?session=...
  */
 import { Router, Request, Response, NextFunction } from 'express';
 import { AuthRequest } from '../middleware/auth';
@@ -162,6 +164,72 @@ router.get('/streetview', async (req: AuthRequest, res, next) => {
       return;
     }
     const contentType = response.headers.get('content-type') ?? 'image/jpeg';
+    res.setHeader('Content-Type', contentType);
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    const buffer = Buffer.from(await response.arrayBuffer());
+    res.send(buffer);
+  } catch (error) {
+    next(error);
+  }
+});
+
+/**
+ * GET /google-maps/tiles/session — Create a Map Tiles API session token.
+ * mapType: roadmap | satellite | terrain | streetview (default: roadmap)
+ */
+router.get('/tiles/session', async (req: AuthRequest, res, next) => {
+  try {
+    const mapType = String(req.query.mapType ?? 'roadmap');
+    const allowed = ['roadmap', 'satellite', 'terrain', 'streetview'];
+    if (!allowed.includes(mapType)) {
+      res.status(400).json({ error: `mapType must be one of: ${allowed.join(', ')}` });
+      return;
+    }
+    const url = `https://tile.googleapis.com/v1/createSession?key=${GOOGLE_API_KEY}`;
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        mapType,
+        language: 'en-US',
+        region: 'US',
+      }),
+    });
+    if (!response.ok) {
+      const text = await response.text().catch(() => '');
+      res.status(response.status).json({ error: `Map Tiles session creation failed`, detail: text.slice(0, 200) });
+      return;
+    }
+    const data = (await response.json()) as { session?: string; expiry?: string };
+    res.json({ session: data.session, expiry: data.expiry });
+  } catch (error) {
+    next(error);
+  }
+});
+
+/**
+ * GET /google-maps/tiles/:z/:x/:y — Proxy a single map tile (raster).
+ * Requires ?session=... from the /tiles/session endpoint.
+ */
+router.get('/tiles/:z/:x/:y', async (req: AuthRequest, res, next) => {
+  try {
+    const { z, x, y } = req.params;
+    const session = String(req.query.session ?? '').trim();
+    if (!session) {
+      res.status(400).json({ error: 'session query parameter is required' });
+      return;
+    }
+    if (!/^\d+$/.test(z) || !/^\d+$/.test(x) || !/^\d+$/.test(y)) {
+      res.status(400).json({ error: 'z, x, y must be integers' });
+      return;
+    }
+    const url = `https://tile.googleapis.com/v1/2dtiles/${z}/${x}/${y}?session=${encodeURIComponent(session)}&key=${GOOGLE_API_KEY}`;
+    const response = await fetch(url);
+    if (!response.ok) {
+      res.status(response.status).end();
+      return;
+    }
+    const contentType = response.headers.get('content-type') ?? 'image/png';
     res.setHeader('Content-Type', contentType);
     res.setHeader('Cache-Control', 'public, max-age=86400');
     const buffer = Buffer.from(await response.arrayBuffer());

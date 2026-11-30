@@ -6,7 +6,7 @@
  * theme; satellite and fallbacks are raster. MapLibre is loaded on demand, so pages
  * and tests that never show a vector map never load it.
  */
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { TileLayer, useMap } from 'react-leaflet';
 import {
   currentThemeMode,
@@ -16,6 +16,8 @@ import {
   type BasemapId,
   type ThemeMode,
 } from './basemapConfig';
+
+const GoogleTileLayer = lazy(() => import('./GoogleTileLayer'));
 
 /** Tracks <html data-theme> so maps follow the app's theme toggle. */
 export function useThemeMode(): ThemeMode {
@@ -113,6 +115,16 @@ export default function Basemap({ id, raster = false }: BasemapProps) {
   const theme = useThemeMode();
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const chosen = id ?? defaultBasemap(theme);
+
+  if (!raster && (chosen === 'google' || chosen === 'google-satellite')) {
+    const mapType = chosen === 'google-satellite' ? 'satellite' : 'roadmap';
+    return (
+      <Suspense fallback={null}>
+        <GoogleTileLayer mapType={mapType} />
+      </Suspense>
+    );
+  }
+
   const vector = raster ? null : vectorStyleFor(chosen, theme);
   const onFail = useCallback(() => setFailedUrl(vector?.url ?? null), [vector?.url]);
 
