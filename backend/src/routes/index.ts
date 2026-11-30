@@ -27,6 +27,7 @@ import marketingRoutes from './marketing.routes';
 import publicMarketingRoutes from './publicMarketing.routes';
 import passportRoutes from './passport.routes';
 import publicPassportRoutes from './publicPassport.routes';
+import googleMapsRoutes from './googleMaps.routes';
 
 // Health check route (no auth required)
 const healthRouter = Router();
@@ -85,6 +86,9 @@ v1Router.use('/subcontractors', subcontractorRoutes);
 v1Router.use('/reports', reportRoutes);
 v1Router.use('/marketing', marketingRoutes);
 
+// Google Maps Platform proxy (Places, Geocoding, Street View)
+v1Router.use('/google-maps', googleMapsRoutes);
+
 // AI gateway (FreeLLMAPI-compatible) + storm intelligence
 v1Router.use('/ai', aiRoutes);
 v1Router.use('/storm-intel', stormIntelRoutes);
@@ -118,6 +122,7 @@ v1Router.get('/', (req, res) => {
       publicPassport: '/api/v1/public/passport/:slug',
       qc: '/api/v1/jobs/:jobId/qc',
       passport: '/api/v1/jobs/:jobId/passport',
+      googleMaps: '/api/v1/google-maps',
       ai: '/api/v1/ai',
       stormIntel: '/api/v1/storm-intel',
     },
