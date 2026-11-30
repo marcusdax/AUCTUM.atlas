@@ -24,6 +24,7 @@ import {
   ChevronDown,
   AlertCircle,
 } from 'lucide-react';
+import PlacesAutocomplete, { type PlaceResult } from '../components/PlacesAutocomplete';
 import * as Dialog from '@radix-ui/react-dialog';
 
 // Fix Leaflet default marker icons (required for marker rendering)
@@ -574,17 +575,19 @@ const LeadForm: React.FC<LeadFormProps> = ({
                   Property Address{' '}
                   <span className="text-red">*</span>
                 </label>
-                <input
+                <PlacesAutocomplete
                   id="propertyAddress"
-                  type="text"
-                  placeholder="123 Main St, City, State ZIP"
                   value={formValues.propertyAddress}
-                  onChange={(e) =>
-                    handleChange('propertyAddress', e.target.value)
-                  }
-                  className={inputClassName(!!errors.propertyAddress)}
+                  onChange={(v) => handleChange('propertyAddress', v)}
+                  onPlaceSelect={(place: PlaceResult) => {
+                    setFormValues((prev) => ({
+                      ...prev,
+                      propertyAddress: place.address,
+                      propertyLatLng: { lat: place.lat, lng: place.lng },
+                    }));
+                  }}
+                  hasError={!!errors.propertyAddress}
                   disabled={isSubmitting}
-                  aria-invalid={!!errors.propertyAddress}
                 />
                 {errors.propertyAddress && (
                   <p className="mt-1 text-xs text-red">

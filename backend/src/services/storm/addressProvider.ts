@@ -201,9 +201,14 @@ export class MapMapAddressProvider implements AddressProvider {
   }
 }
 
-/** The configured provider, or null when MAPMAP_API_KEY is not set. */
+/** The configured provider: MapMap first, then Google, or null when neither key is set. */
 export function getAddressProvider(env: Record<string, string | undefined> = process.env): AddressProvider | null {
-  const key = env.MAPMAP_API_KEY?.trim();
-  if (!key) return null;
-  return new MapMapAddressProvider(key, env.MAPMAP_API_URL?.trim() || 'https://api.mapmap.ai');
+  const mapmapKey = env.MAPMAP_API_KEY?.trim();
+  if (mapmapKey) return new MapMapAddressProvider(mapmapKey, env.MAPMAP_API_URL?.trim() || 'https://api.mapmap.ai');
+  const googleKey = env.GOOGLE_MAPS_API_KEY?.trim();
+  if (googleKey) {
+    const { GoogleAddressProvider } = require('./googleAddressProvider') as typeof import('./googleAddressProvider');
+    return new GoogleAddressProvider(googleKey);
+  }
+  return null;
 }

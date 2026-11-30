@@ -16,6 +16,7 @@ import {
   FileText,
   ArrowLeft,
 } from 'lucide-react';
+import StreetViewPreview from '../../components/StreetViewPreview';
 
 const LeadDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -105,6 +106,14 @@ const LeadDetail: React.FC = () => {
                 </div>
               </div>
             </div>
+          </Card>
+
+          <Card title="Property Street View">
+            <StreetViewPreview
+              address={lead.propertyAddress}
+              lat={lead.propertyLatLng?.lat}
+              lng={lead.propertyLatLng?.lng}
+            />
           </Card>
 
           {lead.notes && (

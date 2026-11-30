@@ -42,6 +42,7 @@ import Card, { Badge, BadgeVariant, StatusDot } from '../components/ui/Card';
 import JobFeed from '../components/JobFeed';
 import QcPanel from '../components/passport/QcPanel';
 import PassportPanel from '../components/passport/PassportPanel';
+import StreetViewPreview from '../components/StreetViewPreview';
 
 const API_BASE = import.meta.env.VITE_API_URL || '';
 
@@ -278,6 +279,9 @@ const JobMeta: React.FC<{ job: Job }> = ({ job }) => (
           <p className="text-xs text-text-tertiary">Property Address</p>
           <p className="text-sm text-text-primary">{job.propertyAddress}</p>
         </div>
+      </div>
+      <div className="sm:col-span-2">
+        <StreetViewPreview address={job.propertyAddress} />
       </div>
       {(job.startDate || job.endDate) && (
         <div className="flex items-start gap-2">
