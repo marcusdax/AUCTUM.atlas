@@ -16,7 +16,7 @@
  */
 
 export type ThemeMode = 'light' | 'dark';
-export type BasemapId = 'auctum' | 'light' | 'dark' | 'satellite';
+export type BasemapId = 'auctum' | 'light' | 'dark' | 'satellite' | 'google' | 'google-satellite';
 
 export interface RasterSource {
   url: string;
@@ -41,6 +41,8 @@ export const OPENFREEMAP_STYLES: Record<ThemeMode, string> = {
   light: 'https://tiles.openfreemap.org/styles/positron',
   dark: 'https://tiles.openfreemap.org/styles/dark',
 };
+
+export const GOOGLE_ATTRIBUTION = 'Map data &copy; <a href="https://www.google.com/maps">Google</a>';
 
 const ESRI = 'Tiles &copy; <a href="https://www.esri.com/">Esri</a>';
 export const RASTER: Record<'satellite' | 'grayLight' | 'grayDark', RasterSource> = {
@@ -81,6 +83,10 @@ export function isMapmapConfigured(env: Env = import.meta.env): boolean {
   return mapmapStyleUrl('light', env) !== null;
 }
 
+export function isGoogleConfigured(env: Env = import.meta.env): boolean {
+  return read(env, 'VITE_GOOGLE_TILES') === 'true';
+}
+
 /** The vector style (and its attribution) for a basemap, or null for raster-only choices. */
 export function vectorStyleFor(
   id: BasemapId,
@@ -97,24 +103,32 @@ export function vectorStyleFor(
 
 /** Raster used for satellite, the overview minimap, and when a vector style fails to load. */
 export function rasterFor(id: BasemapId, theme: ThemeMode): RasterSource {
-  if (id === 'satellite') return RASTER.satellite;
+  if (id === 'satellite' || id === 'google-satellite') return RASTER.satellite;
   const dark = id === 'dark' || (id === 'auctum' && theme === 'dark');
   return dark ? RASTER.grayDark : RASTER.grayLight;
 }
 
 /** What the basemap switcher offers, best first. */
 export function basemapOptions(env: Env = import.meta.env): BasemapOption[] {
-  const rest: BasemapOption[] = [
+  const opts: BasemapOption[] = [];
+  if (isMapmapConfigured(env)) opts.push({ id: 'auctum', name: 'AUCTUM', kind: 'vector' });
+  if (isGoogleConfigured(env)) opts.push({ id: 'google', name: 'Google', kind: 'raster' });
+  opts.push(
     { id: 'light', name: 'Light', kind: 'vector' },
     { id: 'dark', name: 'Dark', kind: 'vector' },
-    { id: 'satellite', name: 'Satellite', kind: 'raster' },
-  ];
-  return isMapmapConfigured(env) ? [{ id: 'auctum', name: 'AUCTUM', kind: 'vector' }, ...rest] : rest;
+  );
+  if (isGoogleConfigured(env)) {
+    opts.push({ id: 'google-satellite', name: 'Google Satellite', kind: 'raster' });
+  }
+  opts.push({ id: 'satellite', name: 'Satellite', kind: 'raster' });
+  return opts;
 }
 
-/** Default basemap: AUCTUM when configured, otherwise the free vector map matching the app theme. */
+/** Default basemap: AUCTUM when configured, then Google, otherwise the free vector map matching the app theme. */
 export function defaultBasemap(theme: ThemeMode, env: Env = import.meta.env): BasemapId {
-  return isMapmapConfigured(env) ? 'auctum' : theme;
+  if (isMapmapConfigured(env)) return 'auctum';
+  if (isGoogleConfigured(env)) return 'google';
+  return theme;
 }
 
 /**

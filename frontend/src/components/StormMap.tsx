@@ -98,8 +98,10 @@ const SEVERITY_CONFIG: Record<
 /** Basemap choices come from src/map/basemap.ts (AUCTUM vector style, CARTO/Esri raster fallbacks). */
 const BASEMAP_ICONS: Record<BasemapId, ReactNode> = {
   auctum: <Layers size={16} />,
+  google: <MapPin size={16} />,
   light: <Sun size={16} />,
   dark: <Moon size={16} />,
+  'google-satellite': <Satellite size={16} />,
   satellite: <Satellite size={16} />,
 };
 

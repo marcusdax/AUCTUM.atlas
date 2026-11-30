@@ -4,6 +4,7 @@ import {
   RASTER,
   basemapOptions,
   defaultBasemap,
+  isGoogleConfigured,
   isMapmapConfigured,
   mapmapStyleUrl,
   rasterFor,
@@ -36,6 +37,23 @@ describe('basemap config', () => {
     expect(vectorStyleFor('light', 'dark', {})?.url).toBe(OPENFREEMAP_STYLES.light);
     expect(vectorStyleFor('auctum', 'light', {})?.url).toBe(OPENFREEMAP_STYLES.light);
     expect(vectorStyleFor('satellite', 'light', {})).toBeNull();
+  });
+
+  it('with Google tiles enabled, adds Google and Google Satellite basemaps', () => {
+    const env = { VITE_GOOGLE_TILES: 'true' };
+    expect(isGoogleConfigured(env)).toBe(true);
+    expect(defaultBasemap('light', env)).toBe('google');
+    const ids = basemapOptions(env).map((o) => o.id);
+    expect(ids).toContain('google');
+    expect(ids).toContain('google-satellite');
+    expect(ids.indexOf('google')).toBeLessThan(ids.indexOf('light'));
+  });
+
+  it('without Google tiles, does not include Google basemaps', () => {
+    expect(isGoogleConfigured({})).toBe(false);
+    const ids = basemapOptions({}).map((o) => o.id);
+    expect(ids).not.toContain('google');
+    expect(ids).not.toContain('google-satellite');
   });
 
   it('falls back to a keyless raster that matches the theme', () => {
