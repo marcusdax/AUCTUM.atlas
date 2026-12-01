@@ -27,6 +27,7 @@ import {
   canonicalJson,
   computeBalances,
   quotePayout,
+  merkleLeafHash,
   sha256Hex,
   verifyPacketChain,
   type ChainRecord,
@@ -396,7 +397,7 @@ router.post('/queue/:id/seal', async (req: AuthRequest, res: Response, next: Nex
     });
 
     const headHash = records[records.length - 1].hash;
-    const merkleLeaf = sha256Hex(`leaf:${headHash}`);
+    const merkleLeaf = merkleLeafHash(headHash);
     const code = `FW-${sha256Hex(`${job.id}:${atIso}`).slice(0, 4).toUpperCase()}`;
 
     const c2paManifest = buildC2PAManifest({

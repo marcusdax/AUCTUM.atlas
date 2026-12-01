@@ -28,6 +28,16 @@ export function sha256Hex(input: string): string {
   return createHash('sha256').update(input, 'utf8').digest('hex');
 }
 
+/**
+ * RFC 6962 Merkle leaf hash: SHA-256(0x00 || UTF-8(leafData)).
+ * Matches fieldwright/core/model Engines.kt MerkleHash.leafHash byte-for-byte.
+ */
+export function merkleLeafHash(leafData: string): string {
+  const prefix = Buffer.from([0x00]);
+  const data = Buffer.from(leafData, 'utf8');
+  return createHash('sha256').update(Buffer.concat([prefix, data])).digest('hex');
+}
+
 export function canonicalJson(value: unknown): string {
   if (value === null || typeof value !== 'object') return JSON.stringify(value);
   if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
