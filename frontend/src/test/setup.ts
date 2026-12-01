@@ -1,19 +1,16 @@
-import * as matchers from '@testing-library/jest-dom/matchers';
-import type { TestingLibraryMatchers } from '@testing-library/jest-dom/matchers';
+import '@testing-library/jest-dom/vitest';
 import { vi, beforeAll, afterAll, expect } from 'vitest';
 import { toHaveNoViolations } from 'jest-axe';
 
-// Extend Vitest Matchers<R, T> cleanly for Vitest 5 without Assertion<T> arity collision
 declare module 'vitest' {
-  interface Matchers<
-    R extends void | Promise<void> = void | Promise<void>,
-    T = unknown,
-  > extends TestingLibraryMatchers<any, R> {
-    toHaveNoViolations(): R;
+  interface Assertion<T = any> {
+    toHaveNoViolations(): void;
+  }
+  interface AsymmetricMatchersContaining {
+    toHaveNoViolations(): void;
   }
 }
 
-expect.extend(matchers as unknown as Parameters<typeof expect.extend>[0]);
 expect.extend(toHaveNoViolations);
 
 // Mock matchMedia for components that use it
