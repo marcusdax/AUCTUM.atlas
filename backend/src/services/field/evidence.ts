@@ -1,14 +1,32 @@
 /**
- * Field Hub Sprint 2 — pure evidence chain, fee disclosure & lifecycle helpers.
- * Canonical JSON and SHA-256 chain rules match fieldwright/backend/mock-server.mjs byte-for-byte.
+ * Field Hub Sprint 2 — evidence chain, fee disclosure & lifecycle helpers.
+ * Core trust primitives (hash chain, Merkle, canonical JSON, fees) are
+ * sourced from @atlas/trust — the single source of truth shared with Fieldwright.
  */
-import { createHash } from 'node:crypto';
+import {
+  GENESIS_HASH,
+  computeRecordHash,
+  canonicalJson,
+  sha256Hex,
+  merkleLeafHash,
+  FeeSchedule,
+  applyBasisPoints,
+  instantPayoutFeeCents,
+} from '@atlas/trust';
 
-export const GENESIS_HASH = '0'.repeat(64);
-export const PLATFORM_FEE_BP = 1_500;
-export const INSTANT_FEE_BP = 150;
-export const INSTANT_MIN_FEE_CENTS = 50;
-export const INSTANT_MAX_FEE_CENTS = 500;
+export {
+  GENESIS_HASH,
+  sha256Hex,
+  canonicalJson,
+  merkleLeafHash,
+  computeRecordHash,
+  applyBasisPoints,
+};
+
+export const PLATFORM_FEE_BP = FeeSchedule.PLATFORM_FEE_BP;
+export const INSTANT_FEE_BP = FeeSchedule.INSTANT_PAYOUT_FEE_BP;
+export const INSTANT_MIN_FEE_CENTS = FeeSchedule.INSTANT_PAYOUT_MIN_FEE_CENTS;
+export const INSTANT_MAX_FEE_CENTS = FeeSchedule.INSTANT_PAYOUT_MAX_FEE_CENTS;
 
 export type QueueStatus = 'QUEUED' | 'SCHEDULED' | 'IN_PROGRESS' | 'SEALED' | 'SUBMITTED';
 export type PayoutMode = 'STANDARD' | 'INSTANT';
@@ -22,44 +40,6 @@ export interface ChainRecord {
   payload: Record<string, string>;
   prevHash: string;
   hash: string;
-}
-
-export function sha256Hex(input: string): string {
-  return createHash('sha256').update(input, 'utf8').digest('hex');
-}
-
-/**
- * RFC 6962 Merkle leaf hash: SHA-256(0x00 || UTF-8(leafData)).
- * Matches fieldwright/core/model Engines.kt MerkleHash.leafHash byte-for-byte.
- */
-export function merkleLeafHash(leafData: string): string {
-  const prefix = Buffer.from([0x00]);
-  const data = Buffer.from(leafData, 'utf8');
-  return createHash('sha256').update(Buffer.concat([prefix, data])).digest('hex');
-}
-
-export function canonicalJson(value: unknown): string {
-  if (value === null || typeof value !== 'object') return JSON.stringify(value);
-  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
-  const obj = value as Record<string, unknown>;
-  const keys = Object.keys(obj).sort();
-  return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalJson(obj[k])}`).join(',')}}`;
-}
-
-export function computeRecordHash(
-  rec: Omit<ChainRecord, 'hash'>,
-): string {
-  return sha256Hex(
-    canonicalJson({
-      seq: rec.seq,
-      kind: rec.kind,
-      at: rec.at,
-      actorId: rec.actorId,
-      summary: rec.summary,
-      payload: rec.payload,
-      prevHash: rec.prevHash,
-    }),
-  );
 }
 
 export function buildPacketRecords(params: {
@@ -175,21 +155,11 @@ export function verifyPacketChain(records: ChainRecord[]): {
   };
 }
 
-export function applyBasisPoints(amountCents: number, bp: number): number {
-  return Math.floor((amountCents * bp + 5_000) / 10_000);
-}
-
 export function quotePayout(amountCents: number, mode: PayoutMode) {
   if (!Number.isInteger(amountCents) || amountCents <= 0) {
     throw new Error('amountCents must be a positive integer');
   }
-  const feeCents =
-    mode === 'INSTANT'
-      ? Math.min(
-          INSTANT_MAX_FEE_CENTS,
-          Math.max(INSTANT_MIN_FEE_CENTS, applyBasisPoints(amountCents, INSTANT_FEE_BP)),
-        )
-      : 0;
+  const feeCents = mode === 'INSTANT' ? instantPayoutFeeCents(amountCents) : 0;
   const netCents = amountCents - feeCents;
   if (netCents <= 0) {
     throw new Error('Payout amount too small to cover minimum fee');

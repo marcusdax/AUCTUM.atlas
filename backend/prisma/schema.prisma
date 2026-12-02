@@ -673,6 +673,106 @@ enum FieldQueueStatus {
   SUBMITTED
 }
 
+// ── Field Hub: trust-kernel enums (mirrors @atlas/trust vocabulary) ──────
+enum FieldRecordKind {
+  CAPTURE
+  ATTEST
+  CUSTODY
+  INSPECTION
+  PAYMENT
+  CORRECTION
+}
+
+enum FieldJobType {
+  ROOF_HAIL
+  RPZ_TEST
+  PROPERTY_WALK
+  METER_CLUSTER
+  PROGRESS_PROOF
+  CLAIM_SWEEP
+}
+
+enum FieldSealState {
+  PENDING
+  EARNED
+  FLAGGED
+  WITHDRAWN
+}
+
+enum FieldBadgeKey {
+  STORM_ATTRIBUTION
+  FIELD_CAPTURED
+  MEASURED
+  SCOPE_AGREED
+  CONSENT_ON_FILE
+  SETTLED
+}
+
+enum FieldBadgeState {
+  MISSING
+  IN_REVIEW
+  VERIFIED
+  FLAGGED
+  WAIVED
+}
+
+enum FieldConsentMethod {
+  IN_APP_SIGNATURE
+  VERBAL_RECORDED
+  PRE_AUTHORIZED
+}
+
+enum FieldLedgerKind {
+  EARNING
+  BONUS
+  TIP
+  INSTANT_FEE
+  ADJUSTMENT
+  REVERSAL
+}
+
+enum FieldLedgerStatus {
+  PENDING
+  AVAILABLE
+  PAID
+  REVERSED
+  FAILED
+}
+
+enum FieldPayoutMode {
+  STANDARD
+  INSTANT
+}
+
+enum FieldPayoutStatus {
+  REQUESTED
+  PROCESSING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum FieldSyncDirection {
+  UP
+  DOWN
+}
+
+enum FieldSyncStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  FAILED
+}
+
+enum FieldAssignmentStatus {
+  OFFERED
+  ACCEPTED
+  DECLINED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
 model FieldQueueItem {
   id            String           @id @default(uuid())
   companyId     String
@@ -857,6 +957,184 @@ model FieldLiveSession {
   space FieldSpace? @relation(fields: [spaceId], references: [id], onDelete: SetNull)
 
   @@index([companyId, status, startedAt])
+}
+
+// ============================================================
+// Sprint 2 (Phase 1): Shared Trust Kernel — Integration Bridge
+//
+// These tables bridge the Fieldwright mobile app to the Atlas
+// backend.  Domain vocabulary mirrors @atlas/trust exactly so
+// the Android SDK and the backend speak the same language.
+// ============================================================
+
+model FieldDevice {
+  id          String   @id @default(uuid())
+  companyId   String
+  userId      String
+  platform    String   @default("ANDROID")
+  appVersion  String
+  deviceModel String?
+  osVersion   String?
+  pushToken   String?
+  publicKey   String?
+  fingerprint String   @unique
+  revoked     Boolean  @default(false)
+  pairedAt    DateTime @default(now())
+  lastSeenAt  DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([companyId, userId])
+  @@index([userId, lastSeenAt])
+}
+
+model FieldEvidenceRecord {
+  id        String          @id @default(uuid())
+  companyId String
+  packetId  String
+  seq       Int
+  kind      FieldRecordKind
+  at        DateTime
+  actorId   String
+  summary   String
+  payload   Json            @default("{}")
+  prevHash  String
+  hash      String
+  createdAt DateTime        @default(now())
+
+  @@unique([packetId, seq])
+  @@index([companyId, packetId])
+  @@index([actorId, createdAt])
+}
+
+model FieldMediaObject {
+  id         String   @id @default(uuid())
+  companyId  String
+  packetId   String?
+  deviceId   String?
+  mimeType   String
+  sizeBytes  Int
+  sha256     String
+  url        String
+  width      Int?
+  height     Int?
+  durationMs Int?
+  capturedAt DateTime
+  lat        Float?
+  lng        Float?
+  redaction  String   @default("NONE")
+  createdAt  DateTime @default(now())
+
+  @@index([companyId, packetId])
+  @@index([sha256])
+}
+
+model FieldArrival {
+  id          String    @id @default(uuid())
+  companyId   String
+  userId      String
+  jobId       String
+  deviceId    String?
+  lat         Float
+  lng         Float
+  accuracyM   Float?
+  arrivedAt   DateTime  @default(now())
+  departedAt  DateTime?
+  durationMin Int?
+  createdAt   DateTime  @default(now())
+
+  @@index([companyId, jobId])
+  @@index([userId, arrivedAt])
+}
+
+model FieldPayout {
+  id             String            @id @default(uuid())
+  companyId      String
+  userId         String
+  amountCents    Int
+  feeCents       Int               @default(0)
+  netCents       Int
+  mode           FieldPayoutMode
+  status         FieldPayoutStatus @default(REQUESTED)
+  feeDisclosure  String
+  etaLabel       String
+  externalRef    String?
+  requestedAt    DateTime          @default(now())
+  processedAt    DateTime?
+  failedAt       DateTime?
+  failureReason  String?
+  idempotencyKey String            @unique
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  @@index([companyId, userId])
+  @@index([userId, status])
+}
+
+model FieldSyncEvent {
+  id          String             @id @default(uuid())
+  companyId   String
+  deviceId    String
+  direction   FieldSyncDirection
+  entityType  String
+  entityId    String?
+  status      FieldSyncStatus    @default(PENDING)
+  bytesSent   Int                @default(0)
+  bytesRecv   Int                @default(0)
+  startedAt   DateTime           @default(now())
+  completedAt DateTime?
+  errorMsg    String?
+  createdAt   DateTime           @default(now())
+
+  @@index([companyId, deviceId, startedAt])
+  @@index([status, startedAt])
+}
+
+model FieldJob {
+  id            String              @id @default(uuid())
+  companyId     String
+  jobId         String
+  jobType       FieldJobType
+  bountyCents   Int?
+  sealState     FieldSealState      @default(PENDING)
+  tier          Int                 @default(1)
+  badgesJson    Json                @default("[]")
+  gatesJson     Json                @default("[]")
+  consentMethod FieldConsentMethod?
+  consentName   String?
+  consentAt     DateTime?
+  headHash      String?
+  merkleRoot    String?
+  sealedAt      DateTime?
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+
+  assignments FieldAssignment[]
+
+  @@unique([companyId, jobId])
+  @@index([companyId, jobType])
+  @@index([companyId, sealState])
+}
+
+model FieldAssignment {
+  id          String                @id @default(uuid())
+  companyId   String
+  fieldJobId  String
+  userId      String
+  status      FieldAssignmentStatus @default(OFFERED)
+  offeredAt   DateTime              @default(now())
+  acceptedAt  DateTime?
+  declinedAt  DateTime?
+  completedAt DateTime?
+  cancelledAt DateTime?
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
+
+  fieldJob FieldJob @relation(fields: [fieldJobId], references: [id], onDelete: Cascade)
+
+  @@unique([fieldJobId, userId])
+  @@index([companyId, userId, status])
+  @@index([fieldJobId, status])
 }
 
 // ============================================================
