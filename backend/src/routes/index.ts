@@ -27,6 +27,7 @@ import marketingRoutes from './marketing.routes';
 import publicMarketingRoutes from './publicMarketing.routes';
 import passportRoutes from './passport.routes';
 import publicPassportRoutes from './publicPassport.routes';
+import bridgeRoutes from './bridge.routes';
 import googleMapsRoutes from './googleMaps.routes';
 
 // Health check route (no auth required)
@@ -60,6 +61,8 @@ v1Router.use('/auth', authRoutes);
 v1Router.use('/public/m', publicMarketingRoutes);
 // Public Job Passport (no auth; rate-limited in the route module)
 v1Router.use('/public/passport', publicPassportRoutes);
+// Fieldwright Bridge (device auth handled inside the router)
+v1Router.use('/bridge', bridgeRoutes);
 
 // Protected routes (require auth)
 v1Router.use(authMiddleware);
@@ -120,6 +123,7 @@ v1Router.get('/', (req, res) => {
       reports: '/api/v1/reports',
       marketing: '/api/v1/marketing',
       publicPassport: '/api/v1/public/passport/:slug',
+      bridge: '/api/v1/bridge',
       qc: '/api/v1/jobs/:jobId/qc',
       passport: '/api/v1/jobs/:jobId/passport',
       googleMaps: '/api/v1/google-maps',

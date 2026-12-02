@@ -976,7 +976,9 @@ model FieldDevice {
   deviceModel String?
   osVersion   String?
   pushToken   String?
+  publicKey   String?
   fingerprint String   @unique
+  revoked     Boolean  @default(false)
   pairedAt    DateTime @default(now())
   lastSeenAt  DateTime @default(now())
   createdAt   DateTime @default(now())
